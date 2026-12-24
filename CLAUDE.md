@@ -12,3 +12,13 @@ Decisiones caras de cambiar: permisos por roles. Todos entran con su PIN.
 
 ## Backlog
 El backlog y las pantallas están en `/home/diego/06-second-brain/second-brain-obsidian/02-maquina/05-projects/02-family-dock/backlog.md`.
+
+## Comandos
+La app y Postgres corren en Docker. La primera vez: `cp .env.example .env` y cambia la contraseña.
+
+- Levantar: `docker compose up -d --build --wait` (app en <http://localhost:8000>, recarga al guardar en `app/`)
+- Parar: `docker compose down` (los datos se conservan; con `-v` se borran)
+- Tests: `docker compose exec app pytest`
+- Logs: `docker compose logs -f app`
+- Consola SQL: `docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'`
+- Añadir una dependencia: `uv add --no-sync <paquete>` (`--dev` si es solo para tests) y volver a levantar
