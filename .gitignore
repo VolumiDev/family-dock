@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Tests y herramientas
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Secretos (PIN inicial, contraseña de Postgres, claves de Google)
+.env
+.env.*
+!.env.example
+client_secret*.json
+credentials*.json
+token*.json
+*.pem
+*.key
+
+# Datos y copias de la base de datos
+postgres-data/
+backups/
+*.dump
+*.sql.gz
+
+# Logs
+*.log
+
+# Docker (ajustes solo de tu equipo)
+docker-compose.override.yml
+
+# Editor y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Claude Code (ajustes personales)
+.claude/settings.local.json
+CLAUDE.local.md
