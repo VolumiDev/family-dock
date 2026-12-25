@@ -1,5 +1,9 @@
 import re
 
+from fastapi.testclient import TestClient
+
+from app.main import app
+
 
 def log_in(client, name, pin):
     # Toca su card y escribe el PIN, como haría la persona
@@ -69,3 +73,13 @@ def test_a_task_without_text_is_not_noted(client):
         assert response.status_code == 200
         assert response.url.path == "/tasks"
         assert "<li>" not in response.text
+
+
+def test_restarting_with_another_name_and_pin_keeps_the_existing_user(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_NAME", "Lucas")
+    monkeypatch.setenv("ADMIN_PIN", "9999")
+
+    with TestClient(app) as restarted:
+        assert "Lucas" not in restarted.get("/").text
+        assert "PIN incorrecto" in log_in(restarted, "Marta", "9999").text
+        assert "Mis tareas" in log_in(restarted, "Marta", "4821").text
