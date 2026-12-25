@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import os
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -24,6 +25,14 @@ if len(SESSION_SECRET) < 32:
 def hash_pin(pin, salt=None):
     salt = salt or os.urandom(16)
     return salt + hashlib.scrypt(pin.encode(), salt=salt, n=2**14, r=8, p=1)
+
+
+def initial_admin_pin():
+    # El teclado de la pantalla de entrada solo permite 4 cifras
+    pin = os.environ["ADMIN_PIN"]
+    if not re.fullmatch(r"[0-9]{4}", pin):
+        raise RuntimeError("ADMIN_PIN debe tener exactamente 4 cifras")
+    return pin
 
 
 def pin_matches(pin, pin_hash):
@@ -52,7 +61,7 @@ async def lifespan(app):
         if not conn.execute("SELECT 1 FROM users").fetchone():
             conn.execute(
                 "INSERT INTO users (name, role, pin_hash) VALUES (%s, 'admin', %s)",
-                [os.environ["ADMIN_NAME"], hash_pin(os.environ["ADMIN_PIN"])],
+                [os.environ["ADMIN_NAME"], hash_pin(initial_admin_pin())],
             )
     yield
 
