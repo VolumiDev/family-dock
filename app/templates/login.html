@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Family Dock</title>
+</head>
+<body>
+  <h1>Family Dock</h1>
+  <ul>
+    {% for id, name in users %}
+    <li>{{ name }}</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>
