@@ -14,6 +14,9 @@ services:
       PGUSER: ${POSTGRES_USER:?falta en .env}
       PGPASSWORD: ${POSTGRES_PASSWORD:?falta en .env}
       PGDATABASE: ${POSTGRES_DB:?falta en .env}
+      ADMIN_NAME: ${ADMIN_NAME:?falta en .env}
+      ADMIN_PIN: ${ADMIN_PIN:?falta en .env}
+      SESSION_SECRET: ${SESSION_SECRET:?falta en .env}
     depends_on:
       db:
         condition: service_healthy
