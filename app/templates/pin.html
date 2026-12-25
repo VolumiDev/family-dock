@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PIN · Family Dock</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; }
+    input { width: 6em; font-size: 32px; text-align: center; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 88px); grid-gap: 12px; justify-content: center; margin: 16px 0; }
+    .keypad button { height: 72px; font-size: 28px; }
+    .keypad .erase { font-size: 18px; }
+    .error { color: #b00020; font-size: 20px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <h1>{{ name }}</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/login">
+    <input type="hidden" name="user_id" value="{{ user_id }}">
+    <label for="pin">PIN</label>
+    <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
+    <div class="keypad" hidden>
+      {% for digit in "123456789" %}
+      <button type="button" data-digit="{{ digit }}">{{ digit }}</button>
+      {% endfor %}
+      <span></span>
+      <button type="button" data-digit="0">0</button>
+      <button type="button" class="erase">Borrar</button>
+    </div>
+    <button type="submit">Entrar</button>
+  </form>
+  <a href="/">Volver</a>
+  <script>
+    // Sin JavaScript queda el campo normal con su botón "Entrar"
+    var pin = document.getElementById("pin");
+    pin.readOnly = true; // para que no salga el teclado del sistema
+    document.querySelector(".keypad").hidden = false;
+    document.querySelector("[type=submit]").hidden = true;
+
+    document.querySelectorAll("[data-digit]").forEach(function (key) {
+      key.addEventListener("click", function () {
+        if (pin.value.length === 4) return;
+        pin.value += key.dataset.digit;
+        if (pin.value.length === 4) pin.form.submit();
+      });
+    });
+    document.querySelector(".erase").addEventListener("click", function () {
+      pin.value = pin.value.slice(0, -1);
+    });
+    // Al volver atrás no debe quedar el PIN escrito
+    window.addEventListener("pageshow", function () { pin.value = ""; });
+  </script>
+</body>
+</html>
