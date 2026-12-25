@@ -58,3 +58,14 @@ def test_logout_keeps_me_out_and_the_task_is_there_when_i_return(client):
     assert response.url.path == "/"
     assert client.get("/tasks").url.path == "/"
     assert "<li>Sacar la basura</li>" in log_in(client, "Marta", "4821").text
+
+
+def test_a_task_without_text_is_not_noted(client):
+    log_in(client, "Marta", "4821")
+
+    for text in ["", "   "]:
+        response = client.post("/tasks", data={"text": text})
+
+        assert response.status_code == 200
+        assert response.url.path == "/tasks"
+        assert "<li>" not in response.text

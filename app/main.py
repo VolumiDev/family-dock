@@ -101,13 +101,16 @@ def my_tasks(request: Request):
 
 
 @app.post("/tasks")
-def add_task(request: Request, text: str = Form()):
+def add_task(request: Request, text: str = Form("")):
     if "user_id" not in request.session:
         return RedirectResponse("/", status_code=303)
-    with psycopg.connect() as conn:
-        conn.execute(
-            "INSERT INTO tasks (user_id, text) VALUES (%s, %s)", [request.session["user_id"], text]
-        )
+    text = text.strip()
+    if text:
+        with psycopg.connect() as conn:
+            conn.execute(
+                "INSERT INTO tasks (user_id, text) VALUES (%s, %s)",
+                [request.session["user_id"], text],
+            )
     return RedirectResponse("/tasks", status_code=303)
 
 
