@@ -38,3 +38,23 @@ def test_wrong_pin_shows_a_warning_keeps_me_out_and_lets_me_retry(client):
     assert "PIN incorrecto" in response.text
     assert client.get("/tasks").url.path == "/"
     assert "Mis tareas" in log_in(client, "Marta", "4821").text
+
+
+def test_a_noted_task_appears_in_my_pending_list(client):
+    log_in(client, "Marta", "4821")
+
+    response = client.post("/tasks", data={"text": "Sacar la basura"})
+
+    assert response.url.path == "/tasks"
+    assert "<li>Sacar la basura</li>" in response.text
+
+
+def test_logout_keeps_me_out_and_the_task_is_there_when_i_return(client):
+    log_in(client, "Marta", "4821")
+    client.post("/tasks", data={"text": "Sacar la basura"})
+
+    response = client.post("/logout")
+
+    assert response.url.path == "/"
+    assert client.get("/tasks").url.path == "/"
+    assert "<li>Sacar la basura</li>" in log_in(client, "Marta", "4821").text

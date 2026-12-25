@@ -34,6 +34,13 @@ async def lifespan(app):
                 pin_hash bytea NOT NULL
             )"""
         )
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS tasks (
+                id serial PRIMARY KEY,
+                user_id integer NOT NULL REFERENCES users (id),
+                text text NOT NULL
+            )"""
+        )
         if not conn.execute("SELECT 1 FROM users").fetchone():
             conn.execute(
                 "INSERT INTO users (name, role, pin_hash) VALUES (%s, 'admin', %s)",
@@ -76,11 +83,32 @@ def log_in(request: Request, user_id: int = Form(), pin: str = Form()):
     return RedirectResponse("/tasks", status_code=303)
 
 
+@app.post("/logout")
+def log_out(request: Request):
+    request.session.clear()
+    return RedirectResponse("/", status_code=303)
+
+
 @app.get("/tasks")
 def my_tasks(request: Request):
     if "user_id" not in request.session:
         return RedirectResponse("/")
-    return templates.TemplateResponse(request, "tasks.html")
+    with psycopg.connect() as conn:
+        tasks = conn.execute(
+            "SELECT text FROM tasks WHERE user_id = %s ORDER BY id", [request.session["user_id"]]
+        ).fetchall()
+    return templates.TemplateResponse(request, "tasks.html", {"tasks": tasks})
+
+
+@app.post("/tasks")
+def add_task(request: Request, text: str = Form()):
+    if "user_id" not in request.session:
+        return RedirectResponse("/", status_code=303)
+    with psycopg.connect() as conn:
+        conn.execute(
+            "INSERT INTO tasks (user_id, text) VALUES (%s, %s)", [request.session["user_id"], text]
+        )
+    return RedirectResponse("/tasks", status_code=303)
 
 
 @app.get("/health")
