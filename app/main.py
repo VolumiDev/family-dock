@@ -12,6 +12,14 @@ from starlette.middleware.sessions import SessionMiddleware
 
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 
+# Quien conozca el secreto puede fabricar la cookie de cualquier usuario sin saber su PIN.
+# El mínimo de longitud descarta también el valor de ejemplo de .env.example.
+SESSION_SECRET = os.environ["SESSION_SECRET"]
+if len(SESSION_SECRET) < 32:
+    raise RuntimeError(
+        "SESSION_SECRET debe tener al menos 32 caracteres. Genera uno con: openssl rand -hex 32"
+    )
+
 
 def hash_pin(pin, salt=None):
     salt = salt or os.urandom(16)
@@ -50,7 +58,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Family Dock", lifespan=lifespan)
-app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"])
+app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET)
 
 
 @app.get("/")

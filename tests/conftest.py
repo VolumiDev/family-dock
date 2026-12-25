@@ -15,7 +15,7 @@ os.environ.update(
     PGDATABASE=TEST_DB,
     ADMIN_NAME="Marta",
     ADMIN_PIN="4821",
-    SESSION_SECRET="secreto-solo-para-tests",
+    SESSION_SECRET="secreto-solo-para-tests-no-usar-fuera",
 )
 
 from app.main import app  # noqa: E402
